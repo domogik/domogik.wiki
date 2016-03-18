@@ -1,7 +1,3 @@
-.. toctree::
-
-
-
 *****************************
  Communication link security
 *****************************
@@ -14,12 +10,8 @@ Maybe we can differenciate local links (plugins, core, ...) and external links (
 **************************************
 
 
-Cereal's idea
-==============
-
-
- req/rep
-*********
+#Cereal's idea
+##req/rep
 
 user (physical person) => rest:
 * digest hash in http header
@@ -31,13 +23,11 @@ zmq receiver:
 * check authorizzation
 * do action
 * reply
- pub/sub
-*********
+##pub/sub
 
 no solution yet, depends on the routing, if we use an mq router, this one can handle AA for pub/sub
 
-hash generation
-****************
+##hash generation
 
 ~~#C00:Do not see the need for hash as it no more secure than user/pass~~
 yes it is, as we generate the a new hash for every request we will not be vulnerable for
@@ -60,15 +50,14 @@ hash keys:
 * hashed user password that is stored in the db
 * random key (from domogik config)
 
- use cases
-***********
+##use cases
 
-!!!! request coming in from over rest url
-# rest authenticates the user
-# rest check authorization
+###request coming in from over rest url
++ rest authenticates the user
++ rest check authorization
 * if ok => do action
 * if nok => sent http 404
-# do the action
++ do the action
 
 if the action is a zmq action, add an authenticator in the zmq message identifying this user (coming from the rest url)
 
