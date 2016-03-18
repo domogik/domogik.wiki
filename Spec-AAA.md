@@ -1,17 +1,13 @@
-*****************************
- Communication link security
-*****************************
+# Communication link security
 
 How to secure the link between the client, and the MQ? SSL?
 Maybe we can differenciate local links (plugins, core, ...) and external links (UI, remote dmg servers)
 
-**************************************
- Authentication (Identify the client)
-**************************************
+# Authentication (Identify the client)
 
 
-#Cereal's idea
-##req/rep
+## Cereal's idea
+### req/rep
 
 user (physical person) => rest:
 * digest hash in http header
@@ -23,11 +19,12 @@ zmq receiver:
 * check authorizzation
 * do action
 * reply
-##pub/sub
+
+### pub/sub
 
 no solution yet, depends on the routing, if we use an mq router, this one can handle AA for pub/sub
 
-##hash generation
+### hash generation
 
 ~~#C00:Do not see the need for hash as it no more secure than user/pass~~
 yes it is, as we generate the a new hash for every request we will not be vulnerable for
@@ -50,9 +47,9 @@ hash keys:
 * hashed user password that is stored in the db
 * random key (from domogik config)
 
-##use cases
+### use cases
 
-###request coming in from over rest url
+#### request coming in from over rest url
 + rest authenticates the user
 + rest check authorization
 * if ok => do action
@@ -72,17 +69,13 @@ on receive of the zmq message:
 
 .. image:: ../../_static/images/440
 
-***************************************
-Authorization (What the client can do)
-***************************************
+# Authorization (What the client can do)
 
-Cereal's idea
-==============
+## Cereal's idea
 
 authorization is based on user/groups and acls, a user can have multiple groups and a group can have multiple acls.
 
-What is an ACL
-***************
+### What is an ACL
 
 An acl or access control list is an identification to either an command, sensor or a whole device. Together with this linking a couple of fields are stored to keep track of the access control.
 
@@ -101,8 +94,7 @@ These fields depend on the object type:
 
 There is some linking between the device and commands/sensors, if the ACL is linked to a device this ACL will be used for all commands/sensors linked to this device, except if another ACl restricts access to a specific sensor/command.
 
-ACL examples
-*************
+### ACL examples
 
 We have the following defined
 Device A with command Ac1 Ac2 Ac3 and sensors As1 As2 As3
@@ -121,14 +113,11 @@ This will result in the following access:
 * Full VIEW control of device B no activate control except for command BC1
 * No access to device C, except for view on sensor C3
 
- Ferllings idea
-================
-
+## Ferllings idea
 This system is based on the idea that right may vary based on four criteria:
 The user, the locations of the user/feature, the terminal used and the state of the domotic system.
- Levels
-********
 
+### Levels
 Levels numbers describe the credential level for users.
 2 fixed levels define the minimal and maximal values :
 * Level 0 : (For admin users)
@@ -140,8 +129,7 @@ example:
 * Level 2 : Children
 * Level 3 : Friends and Occasional visitors
 
- Locations and Terminals
-*************************
+### Locations and Terminals
 
 Features access can be different, based on the user location and feature location.
 3 locations type have been identified:
@@ -152,8 +140,7 @@ Features access can be different, based on the user location and feature locatio
 Specific terminal can also have specific limited level (specially for guest access).
 For example, a embedded touchscreen, can only be allowed to access local features.
 
- States
-********
+### States
 
 Specific domotic states can also influence features access.
 For example, If we do not want children to be able to access some feature, when there is no parent at home.
@@ -161,8 +148,7 @@ For example, If we do not want children to be able to access some feature, when 
 States can be set manually, using cron/calendar or using scenarios.
 Some examples: Alarm on, Parent not at home, Holiday, Party at home, etc...
 
- Features access
-*****************
+### Features access
 
 To access a feature a user will need an equal or higher access level, than is the level set for this feature.
 * For sensors, access will allow the user to view the sensor value.
@@ -191,10 +177,8 @@ Example 2: I want prevent my son for watching the TV, when I am not at home.
 TV|Livingroom|Level 9|None|Level 8|None|Level 0|Level 0
 {FANCYTABLE}
 
-*******************
-All (Fritz's idea)
-*******************
 
+# All (Fritz's idea)
 
 Note : the points below doesn't describe exactily the authentication and authorisation process as I assume we could implement different modules for these features. So, I will use generic functions for these features and in these generic functions we will do what we want.
 Note : basically, this work like this : an ecryption layed to protect the data. The first time a client connects to the server, it tries to authenticate : if it is a success, a token is given to the client. And then, the client will always add the token in its sub or req messages.
@@ -205,8 +189,8 @@ There are 3 topics :
 2. authentication
 3. authorisation
 
-Encrypt data
-=============
+## Encrypt data
+
 
 This feature will allow to send clear id/password/hash in the json content of the MQ
 This must be activated/deactivated with an option in domogik.cfg. This will allow to debug the MQ in dev mode, and eventually to deactivate ssl on small configurations like raspberry for better performances (but with a security hole)
@@ -218,14 +202,11 @@ On Domogik side, the ssl public and private keys can be managed during the insta
 For the UI, the main issue is how to do the keys exchange ? There will be a manual action to do... About domoweb, it can be a key file copy.
 About Domodroid (and others), I actually don't know
 
-Authentication (done with a req/rep) and authorisation (for all messages)
-==========================================================================
+## Authentication (done with a req/rep) and authorisation (for all messages)
 
 As the flow is encrypted, we can write login/password or any other needed item as clear data in the json. This could be a json dedicated part. Example :
 
 .. code-block:: json
-
-
     
     req : authentication
     {
